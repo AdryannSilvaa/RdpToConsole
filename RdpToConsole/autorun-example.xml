@@ -1,16 +1,26 @@
-<?xml version="1.0" encoding="UTF-16"?>
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Tarefa agendada de exemplo, SEM gatilho automático, executada sob demanda e já elevada.
+
+  CORREÇÃO: a versão anterior usava um gatilho de LOGON. Isso transferia a sessão para o
+  console logo ao entrar pelo RDP, derrubando a conexão imediatamente.
+
+  Como usar:
+    1. Copie a pasta para C:\RdpToConsole
+    2. Importe esta tarefa no Agendador de Tarefas com o nome "RdpToConsole"
+    3. Crie um atalho na área de trabalho com o destino:
+         schtasks /run /tn "RdpToConsole"
+    4. Dentro do RDP, use o atalho no lugar de fechar a janela (sem prompt de UAC).
+-->
 <Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
   <RegistrationInfo>
-    <Date>2025-07-03T08:00:00</Date>
     <Author>RdpToConsole</Author>
+    <Description>Transfere a sessão RDP atual para o console, mantendo a interface gráfica ativa.</Description>
   </RegistrationInfo>
-  <Triggers>
-    <LogonTrigger>
-      <Enabled>true</Enabled>
-    </LogonTrigger>
-  </Triggers>
+  <Triggers />
   <Principals>
     <Principal id="Author">
+      <LogonType>InteractiveToken</LogonType>
       <RunLevel>HighestAvailable</RunLevel>
     </Principal>
   </Principals>
@@ -19,7 +29,7 @@
     <DisallowStartIfOnBatteries>false</DisallowStartIfOnBatteries>
     <StopIfGoingOnBatteries>false</StopIfGoingOnBatteries>
     <AllowHardTerminate>true</AllowHardTerminate>
-    <StartWhenAvailable>true</StartWhenAvailable>
+    <StartWhenAvailable>false</StartWhenAvailable>
     <RunOnlyIfNetworkAvailable>false</RunOnlyIfNetworkAvailable>
     <IdleSettings>
       <StopOnIdleEnd>false</StopOnIdleEnd>
@@ -30,13 +40,13 @@
     <Hidden>false</Hidden>
     <RunOnlyIfIdle>false</RunOnlyIfIdle>
     <WakeToRun>false</WakeToRun>
-    <ExecutionTimeLimit>PT0S</ExecutionTimeLimit>
+    <ExecutionTimeLimit>PT5M</ExecutionTimeLimit>
     <Priority>7</Priority>
   </Settings>
   <Actions Context="Author">
     <Exec>
       <Command>powershell.exe</Command>
-      <Arguments>-ExecutionPolicy Bypass -File "C:\RdpToConsole\RdpToConsole.ps1"</Arguments>
+      <Arguments>-NoProfile -ExecutionPolicy Bypass -File "C:\RdpToConsole\RdpToConsole.ps1"</Arguments>
     </Exec>
   </Actions>
 </Task>
